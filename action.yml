@@ -1,0 +1,46 @@
+name: Setup toolcache
+description: >-
+  Prepare a tool cache directory on the runner and compute a stable cache key
+  from a tool versions file, for use with the workflow's own cache step.
+author: nm-sandbox
+
+inputs:
+  versions-file:
+    description: Path to the file that pins tool versions, relative to the workspace.
+    required: false
+    default: .tool-versions
+  cache-dir:
+    description: >-
+      Directory to use as the tool cache. Defaults to RUNNER_TOOL_CACHE, or
+      RUNNER_TEMP/toolcache when that is not set.
+    required: false
+    default: ""
+  key-prefix:
+    description: Prefix for the generated cache key.
+    required: false
+    default: toolcache
+
+outputs:
+  cache-dir:
+    description: Absolute path of the prepared tool cache directory.
+    value: ${{ steps.prepare.outputs.cache-dir }}
+  cache-key:
+    description: Cache key derived from the runner OS, architecture and versions file.
+    value: ${{ steps.prepare.outputs.cache-key }}
+  versions-found:
+    description: "'true' when the versions file exists, otherwise 'false'."
+    value: ${{ steps.prepare.outputs.versions-found }}
+
+runs:
+  using: composite
+  steps:
+    - id: prepare
+      name: Prepare tool cache
+      shell: bash
+      # Inputs are passed through the environment, never interpolated into the
+      # script, so a crafted input value cannot inject shell.
+      env:
+        INPUT_VERSIONS_FILE: ${{ inputs.versions-file }}
+        INPUT_CACHE_DIR: ${{ inputs.cache-dir }}
+        INPUT_KEY_PREFIX: ${{ inputs.key-prefix }}
+      run: '"${GITHUB_ACTION_PATH}/scripts/prepare.sh"'

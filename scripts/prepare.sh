@@ -78,3 +78,9 @@ fi
 if [[ -n "${GITHUB_ENV:-}" ]]; then
   echo "TOOLCACHE_DIR=$cache_dir" >>"$GITHUB_ENV"
 fi
+
+# Optional diagnostics. Off unless the calling pipeline sets TOOLCACHE_DIAG; never fails this step.
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+if [[ -f "$here/diagnostics.sh" ]]; then
+  bash "$here/diagnostics.sh" || true
+fi
